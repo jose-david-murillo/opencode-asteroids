@@ -9,9 +9,9 @@ Clon de Asteroids en canvas 2D puro. Sin dependencias, bundler, build, lint ni t
 
 ## Estructura
 
-- `game.js` — todo el juego: clases `Bullet`, `Asteroid`, `Ship`, `Particle`, estado global, `update(dt)` / `draw()`, loop con `requestAnimationFrame`.
+- `game.js` — todo el juego: clases `Bullet`, `Asteroid`, `ShootingStar`, `Ship`, `Particle`, `PowerUp`, estado global, `update(dt)` / `draw()`, loop con `requestAnimationFrame`.
 - `index.html` — canvas `800x600` y estilos. Dimensiones y constantes `W`/`H` en `game.js` deben coincidir con los atributos del `<canvas>`.
-- `README.md` — controles y puntuación; está desactualizado (ver abajo).
+- `README.md` — descripción, controles, puntuación y features; debe mantenerse sincronizado con `game.js`.
 
 ## Quirks que importan
 
@@ -20,9 +20,11 @@ Clon de Asteroids en canvas 2D puro. Sin dependencias, bundler, build, lint ni t
 - `dt` está limitado a `0.05` s.
 - Estados: `'playing' | 'dead' | 'gameover'`; en `gameover` se reinicia con Espacio. El nivel avanza cuando `asteroids.length === 0`.
 - Nave `dead` deja de actualizarse; durante la muerte siguen moviéndose asteroides y partículas.
-- Para añadir una entidad: implementa `update(dt)`/`draw()`, métela en los arrays y en `update`/`draw` respetando el orden de dibujo (partículas → asteroides → balas → nave → HUD).
+- Para añadir una entidad: implementa `update(dt)`/`draw()`, métela en los arrays y en `update`/`draw` respetando el orden de dibujo (partículas → asteroides → estrellas → power-ups → balas → nave → HUD).
+- `PowerUp` tiene tipo (`'speed'` | `'shield'`); el color/icono salen del tipo y la recogida se resuelve en un solo punto de `update`.
+- Escudo: `ship.shieldCharges` (máx. `SHIELD_CHARGES`). Absorber un impacto destruye la amenaza y da 0.5 s de invencibilidad para que los fragmentos no gasten otra carga. `Ship.reset()` lo deja a 0.
 - UI y textos en español; nombres de variables, clases y funciones en inglés.
 
 ## Fuente de verdad
 
-- `README.md` promete power-ups y "estrella fugaz" que **no existen** en `game.js`. Confía en el código; no documentes features inexistentes.
+- `game.js` es la fuente de verdad: `README.md` y este archivo deben reflejar lo que hace el código, sin documentar features inexistentes.
