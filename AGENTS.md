@@ -21,8 +21,10 @@ Clon de Asteroids en canvas 2D puro. Sin dependencias, bundler, build, lint ni t
 - Estados: `'playing' | 'dead' | 'gameover'`; en `gameover` se reinicia con Espacio. El nivel avanza cuando `asteroids.length === 0`.
 - Nave `dead` deja de actualizarse; durante la muerte siguen moviéndose asteroides y partículas.
 - Para añadir una entidad: implementa `update(dt)`/`draw()`, métela en los arrays y en `update`/`draw` respetando el orden de dibujo (partículas → asteroides → estrellas → power-ups → balas → nave → HUD).
-- `PowerUp` tiene tipo (`'speed'` | `'shield'`); el color/icono salen del tipo y la recogida se resuelve en un solo punto de `update`.
+- `PowerUp` tiene tipo (`'speed'` | `'triple'` | `'shield'`); el color/icono salen del tipo y la recogida se resuelve en un solo punto de `update`.
 - Escudo: `ship.shieldCharges` (máx. `SHIELD_CHARGES`). Absorber un impacto destruye la amenaza y da 0.5 s de invencibilidad para que los fragmentos no gasten otra carga. `Ship.reset()` lo deja a 0.
+- Triple disparo: `ship.tripleShot > 0` hace que `tryShoot()` lance `TRIPLE_SHOT_ANGLES` balas en abanico.
+- Skins: `SKINS` define color, forma y llama; `currentSkinIndex` se persiste en `localStorage` y se cambia con `S` (`cycleSkin()`). `drawShipShape()` se reutiliza en la nave y en los iconos de vida.
 - UI y textos en español; nombres de variables, clases y funciones en inglés.
 
 ## Fuente de verdad
