@@ -29,6 +29,7 @@ Luego visita `http://localhost:3000`.
 | `←` `→`   | Rotar nave |
 | `↑`       | Propulsar  |
 | `Espacio` | Disparar   |
+| `S`       | Cambiar skin de la nave |
 
 ## Puntuación
 
@@ -49,3 +50,4 @@ Luego visita `http://localhost:3000`.
 - Power-up **Escudo** (verde): otorga 3 cargas que absorben impactos de asteroides y de la estrella fugaz. Cada impacto destruye la amenaza y gasta una carga; la nave queda protegida con un anillo verde alrededor y el HUD muestra las cargas restantes. Recogerlo de nuevo recarga el escudo.
 - Los power-ups aparecen al destruir asteroides y expiran si no se recogen.
 - Estrella fugaz: aparece ocasionalmente desde un borde, se mueve más rápido que los asteroides, otorga puntos extra al destruirla y desaparece sola tras unos segundos.
+- Sistema de skins: pulsa `S` para cambiar la apariencia de la nave entre Clásica, Neón, Carmesí y Dorada. La elección se guarda en el navegador (`localStorage`) y también se refleja en los iconos de vidas del HUD.
