@@ -29,6 +29,7 @@ Luego visita `http://localhost:3000`.
 | `←` `→`   | Rotar nave |
 | `↑`       | Propulsar  |
 | `Espacio` | Disparar   |
+| `S`       | Cambiar skin de la nave |
 
 ## Puntuación
 
@@ -46,3 +47,4 @@ Luego visita `http://localhost:3000`.
 - Partículas de explosión al destruir asteroides
 - Power-up **Velocidad**: al recogerlo, la nave se mueve al doble durante 5 segundos; una barra cian en el HUD muestra el tiempo restante. Aparece al destruir asteroides y expira si no se recoge.
 - Estrella fugaz: aparece ocasionalmente desde un borde, se mueve más rápido que los asteroides, otorga puntos extra al destruirla y desaparece sola tras unos segundos.
+- Sistema de skins: pulsa `S` para cambiar la apariencia de la nave entre Clásica, Neón, Carmesí y Dorada. La elección se guarda en el navegador (`localStorage`) y también se refleja en los iconos de vidas del HUD.

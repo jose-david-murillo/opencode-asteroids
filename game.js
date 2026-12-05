@@ -29,6 +29,86 @@ const dist  = (a, b)   => Math.hypot(a.x - b.x, a.y - b.y);
 const rand  = (min, max) => min + Math.random() * (max - min);
 const randInt = (min, max) => Math.floor(rand(min, max + 1));
 
+// ── Skins ─────────────────────────────────────────────────────────────────────
+const SKIN_STORAGE_KEY = 'asteroids.skin';
+
+const SKINS = [
+  {
+    name: 'CLÁSICA',
+    color: '#fff',
+    flame: { color: 'rgba(255, 130, 0, 0.85)', x: -8, spread: 4 },
+    points: [[20, 0], [-12, -9], [-7, 0], [-12, 9]],
+  },
+  {
+    name: 'NEÓN',
+    color: '#00e5ff',
+    glow: true,
+    flame: { color: 'rgba(0, 229, 255, 0.85)', x: -10, spread: 5 },
+    points: [[21, 0], [2, -10], [-9, -8], [-14, -4], [-8, 0], [-14, 4], [-9, 8], [2, 10]],
+  },
+  {
+    name: 'CARMESÍ',
+    color: '#ff3b5c',
+    flame: { color: 'rgba(255, 90, 60, 0.85)', x: -9, spread: 4 },
+    points: [[22, 0], [-6, -11], [-2, 0], [-6, 11]],
+  },
+  {
+    name: 'DORADA',
+    color: '#ffd166',
+    fill: 'rgba(255, 209, 102, 0.15)',
+    flame: { color: 'rgba(255, 200, 80, 0.85)', x: -10, spread: 5 },
+    points: [[18, 0], [6, -8], [-6, -10], [-13, -5], [-9, 0], [-13, 5], [-6, 10], [6, 8]],
+  },
+];
+
+let currentSkinIndex = loadSkinIndex();
+
+function loadSkinIndex() {
+  try {
+    const raw = localStorage.getItem(SKIN_STORAGE_KEY);
+    if (raw === null) return 0;
+    const index = Number(raw);
+    return Number.isInteger(index) && index >= 0 && index < SKINS.length ? index : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveSkinIndex() {
+  try { localStorage.setItem(SKIN_STORAGE_KEY, String(currentSkinIndex)); } catch {}
+}
+
+function currentSkin() { return SKINS[currentSkinIndex]; }
+
+function cycleSkin() {
+  currentSkinIndex = (currentSkinIndex + 1) % SKINS.length;
+  saveSkinIndex();
+}
+
+function drawShipShape(scale = 1, glow = true) {
+  const skin = currentSkin();
+  const [[x0, y0], ...rest] = skin.points;
+
+  ctx.beginPath();
+  ctx.moveTo(x0 * scale, y0 * scale);
+  for (const [x, y] of rest) ctx.lineTo(x * scale, y * scale);
+  ctx.closePath();
+
+  if (skin.fill) {
+    ctx.fillStyle = skin.fill;
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = skin.color;
+  ctx.lineWidth   = 1.5;
+  ctx.lineJoin    = 'round';
+  if (glow && skin.glow) {
+    ctx.shadowColor = skin.color;
+    ctx.shadowBlur  = 12;
+  }
+  ctx.stroke();
+}
+
 // ── Bullet ────────────────────────────────────────────────────────────────────
 class Bullet {
   constructor(x, y, angle) {
@@ -264,26 +344,17 @@ class Ship {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth   = 1.5;
-    ctx.lineJoin    = 'round';
-
-    // Silueta clásica: triángulo con muesca trasera
-    ctx.beginPath();
-    ctx.moveTo( 20,  0);   // nariz
-    ctx.lineTo(-12, -9);   // ala izquierda
-    ctx.lineTo( -7,  0);   // muesca trasera
-    ctx.lineTo(-12,  9);   // ala derecha
-    ctx.closePath();
-    ctx.stroke();
+    drawShipShape();
 
     // Llama del propulsor
     if (this.thrusting && Math.random() > 0.35) {
+      const flame = currentSkin().flame;
       ctx.beginPath();
-      ctx.moveTo(-8, -4);
-      ctx.lineTo(-8 - rand(6, 14), 0);
-      ctx.lineTo(-8,  4);
-      ctx.strokeStyle = 'rgba(255, 130, 0, 0.85)';
+      ctx.moveTo(flame.x, -flame.spread);
+      ctx.lineTo(flame.x - rand(6, 14), 0);
+      ctx.lineTo(flame.x,  flame.spread);
+      ctx.strokeStyle = flame.color;
+      ctx.lineWidth   = 1.5;
       ctx.stroke();
     }
 
@@ -438,6 +509,8 @@ function killShip() {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 function update(dt) {
+  if (pressed('KeyS')) cycleSkin();
+
   if (state === 'gameover') {
     if (pressed('Space')) initGame();
     particles.forEach(p => p.update(dt));
@@ -551,16 +624,7 @@ function drawLifeIcon(x, y) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-Math.PI / 2);
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth   = 1.2;
-  ctx.lineJoin    = 'round';
-  ctx.beginPath();
-  ctx.moveTo( 9,  0);
-  ctx.lineTo(-6, -5);
-  ctx.lineTo(-3,  0);
-  ctx.lineTo(-6,  5);
-  ctx.closePath();
-  ctx.stroke();
+  drawShipShape(0.45, false);
   ctx.restore();
 }
 
@@ -593,6 +657,11 @@ function drawHUD() {
 
     ctx.fillText(`${ship.speedBoost.toFixed(1)}s`, barX + barW + 8, barY);
   }
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.font      = '13px monospace';
+  ctx.fillText(`SKIN: ${currentSkin().name}  [S]`, 14, H - 14);
 }
 
 function drawOverlay(title, sub) {
