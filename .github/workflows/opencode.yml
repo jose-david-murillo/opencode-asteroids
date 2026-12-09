@@ -42,9 +42,10 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PROMPT: ${{ github.event.comment.body }}
+          MODEL: ${{ vars.OPENCODE_MODEL || 'google/gemini-3-flash-preview' }}
         run: |
           export PATH="$HOME/.opencode/bin:$PATH"
-          opencode run --auto "$PROMPT"
+          opencode run --auto --model "$MODEL" "$PROMPT"
 
       - name: Enviar cambios si OpenCode modificó archivos
         run: |
