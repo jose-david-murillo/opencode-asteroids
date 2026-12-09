@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
 
       - name: Instalar OpenCode CLI
-        run: curl -fsSL https://opencode.ai/install | sh
+        run: curl -fsSL https://opencode.ai/install | bash
 
       - name: Configurar identidad de Git
         run: |
@@ -37,7 +37,6 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          # Asegurar que opencode esté en el PATH (suele instalarse en ~/.local/bin o similar)
           export PATH="$HOME/.local/bin:$PATH"
           opencode run --auto --prompt "${{ github.event.comment.body }}"
 
