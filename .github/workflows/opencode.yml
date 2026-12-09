@@ -42,10 +42,18 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PROMPT: ${{ github.event.comment.body }}
-          MODEL: ${{ vars.OPENCODE_MODEL || 'google/gemini-3-flash-preview' }}
+          MODEL: ${{ vars.OPENCODE_MODEL || 'google/gemini-flash-latest' }}
+          MODEL_FALLBACK: ${{ vars.OPENCODE_MODEL_FALLBACK || 'google/gemini-3.6-flash' }}
         run: |
           export PATH="$HOME/.opencode/bin:$PATH"
-          opencode run --auto --model "$MODEL" "$PROMPT"
+          for model in "$MODEL" "$MODEL_FALLBACK"; do
+            echo "Intentando con modelo: $model"
+            if opencode run --auto --model "$model" "$PROMPT"; then
+              exit 0
+            fi
+            echo "Falló con $model, probando el siguiente..."
+          done
+          exit 1
 
       - name: Enviar cambios si OpenCode modificó archivos
         run: |
