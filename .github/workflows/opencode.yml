@@ -21,8 +21,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Instalar OpenCode CLI
-        run: curl -fsSL https://opencode.ai/install | bash
+      - name: Instalar OpenCode 2
+        run: curl -fsSL https://opencode.ai/v2/install | bash
+
+      - name: Verificar instalación
+        run: |
+          export PATH="$HOME/.opencode/bin:$PATH"
+          opencode --version
 
       - name: Configurar identidad de Git
         run: |
@@ -36,13 +41,13 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PROMPT: ${{ github.event.comment.body }}
         run: |
-          export PATH="$HOME/.local/bin:$PATH"
-          opencode run --auto --prompt "${{ github.event.comment.body }}"
+          export PATH="$HOME/.opencode/bin:$PATH"
+          opencode run --auto "$PROMPT"
 
       - name: Enviar cambios si OpenCode modificó archivos
         run: |
-          export PATH="$HOME/.local/bin:$PATH"
           if [[ -n $(git status --porcelain) ]]; then
             git add .
             git commit -m "chore(opencode): cambios automáticos aplicados"
